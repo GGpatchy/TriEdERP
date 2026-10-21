@@ -11,6 +11,12 @@ import DepartmentDetailsPage from './pages/DepartmentDetailsPage';
 const AttendancePage = lazy(() => import('./pages/AttendancePage'));
 const EmployeesPage = lazy(() => import('./pages/EmployeesPage'));
 
+// Academic System
+const LectureListPage = lazy(() => import('./pages/attendance-system/LectureListPage'));
+const MarkAttendancePage = lazy(() => import('./pages/attendance-system/MarkAttendancePage'));
+const StudentStatsPage = lazy(() => import('./pages/attendance-system/StudentStatsPage'));
+const TeacherAttendancePage = lazy(() => import('./pages/attendance-system/TeacherAttendancePage'));
+
 const LoadingFallback = () => (
   <div style={{ 
     display: 'flex', 
@@ -79,6 +85,13 @@ function App() {
               <Route path="/employees" element={<Suspense fallback={<LoadingFallback />}><EmployeesPage /></Suspense>} />
               <Route path="/departments" element={<Suspense fallback={<LoadingFallback />}><DepartmentsPage /></Suspense>} />
               <Route path="/departments/:id" element={<Suspense fallback={<LoadingFallback />}><DepartmentDetailsPage /></Suspense>} />
+              
+              {/* Academic System Routes */}
+              <Route path="/attendance-system/lectures" element={<ProtectedRoute><Suspense fallback={<LoadingFallback />}><LectureListPage /></Suspense></ProtectedRoute>} />
+              <Route path="/attendance-system/mark/:id" element={<ProtectedRoute><Suspense fallback={<LoadingFallback />}><MarkAttendancePage /></Suspense></ProtectedRoute>} />
+              <Route path="/attendance-system/student-stats" element={<ProtectedRoute><Suspense fallback={<LoadingFallback />}><StudentStatsPage /></Suspense></ProtectedRoute>} />
+              <Route path="/attendance-system/teacher-attendance" element={<ProtectedRoute><Suspense fallback={<LoadingFallback />}><TeacherAttendancePage /></Suspense></ProtectedRoute>} />
+
               <Route path="*" element={<Navigate to="/dashboard" replace />} />
             </Routes>
           </Suspense>

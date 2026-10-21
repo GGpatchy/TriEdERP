@@ -282,6 +282,11 @@ model employee_profiles {
   student_enrollments     StudentEnrollment[]
   registered_subjects     StudentSubjectRegistration[]
   users                   users               @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  // Academic module relations
+  teacher_lectures        Lecture[]           @relation("teacher_lectures")
+  student_attendances     StudentAttendance[] @relation("student_attendances")
+  attendance_marked       StudentAttendance[] @relation("attendance_marked_by")
+  teacher_check_ins       TeacherAttendance[] @relation("teacher_check_ins")
 
   @@index([department])
   @@index([employee_id])
@@ -1232,6 +1237,8 @@ enum user_role_type {
   RND
   EMPLOYEE
   STUDENT
+  TEACHER
+  ADMIN
 }
 
 enum user_status {
@@ -1635,6 +1642,7 @@ model DepartmentSubject {
   department       Department         @relation(fields: [departmentId], references: [id], onDelete: Cascade)
   teacher          employee_profiles? @relation("subject_teacher", fields: [teacherProfileId], references: [id], onDelete: SetNull)
   curriculumItems  CurriculumSubject[]
+  lectures         Lecture[]
 
   @@unique([departmentId, code])
   @@index([departmentId, status])
@@ -1748,4 +1756,75 @@ model StudentSubjectRegistration {
   @@unique([studentProfileId, curriculumSubjectId])
   @@index([enrollmentId, status])
   @@index([curriculumSubjectId, status])
+}
+
+// ============================================================
+// ACADEMIC ATTENDANCE SYSTEM
+// ============================================================
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+  EXCUSED
+}
+
+model Lecture {
+  id          String    @id @default(uuid()) @db.Uuid
+  teacherId   String    @db.Uuid
+  subjectId   String    @db.Uuid
+  division    String    @db.VarChar(50)
+  date        DateTime  @db.Date
+  startTime   DateTime
+  endTime     DateTime
+  topic       String?
+  isDeleted   Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  teacher            employee_profiles  @relation("teacher_lectures", fields: [teacherId], references: [id])
+  subject            DepartmentSubject  @relation(fields: [subjectId], references: [id])
+  studentAttendances StudentAttendance[]
+
+  @@index([teacherId])
+  @@index([subjectId])
+  @@index([date])
+  @@index([division])
+}
+
+model StudentAttendance {
+  id         String           @id @default(uuid()) @db.Uuid
+  lectureId  String           @db.Uuid
+  studentId  String           @db.Uuid
+  status     AttendanceStatus @default(ABSENT)
+  remarks    String?
+  markedById String           @db.Uuid
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+
+  lecture   Lecture           @relation(fields: [lectureId], references: [id], onDelete: Cascade)
+  student   employee_profiles @relation("student_attendances", fields: [studentId], references: [id])
+  markedBy  employee_profiles @relation("attendance_marked_by", fields: [markedById], references: [id])
+
+  @@unique([lectureId, studentId])
+  @@index([studentId])
+  @@index([lectureId])
+}
+
+model TeacherAttendance {
+  id        String           @id @default(uuid()) @db.Uuid
+  teacherId String           @db.Uuid
+  date      DateTime         @db.Date
+  checkIn   DateTime?
+  checkOut  DateTime?
+  status    AttendanceStatus @default(PRESENT)
+  notes     String?
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  teacher employee_profiles @relation("teacher_check_ins", fields: [teacherId], references: [id])
+
+  @@unique([teacherId, date])
+  @@index([teacherId])
+  @@index([date])
 }

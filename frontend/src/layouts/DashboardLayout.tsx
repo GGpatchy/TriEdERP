@@ -10,6 +10,8 @@ import {
   SettingOutlined,
   TeamOutlined,
   UserOutlined,
+  ReadOutlined,
+  SolutionOutlined,
 } from '@ant-design/icons';
 import NotificationBell from '../components/NotificationBell';
 import { useAuthStore } from '../store/authStore';
@@ -97,11 +99,47 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
         label: 'Attendance',
         onClick: () => navigate('/attendance'),
         roles: ['ADMIN', 'LEAD_MANAGER'],
+      },
+      {
+        key: 'academic-system',
+        icon: <ReadOutlined />,
+        label: 'Academic System',
+        roles: ['ADMIN', 'TEACHER', 'STUDENT'],
+        children: [
+          {
+            key: '/attendance-system/lectures',
+            label: 'Lectures',
+            onClick: () => navigate('/attendance-system/lectures'),
+            roles: ['ADMIN', 'TEACHER'],
+          },
+          {
+            key: '/attendance-system/student-stats',
+            label: 'My Attendance',
+            onClick: () => navigate('/attendance-system/student-stats'),
+            roles: ['STUDENT'],
+          },
+          {
+            key: '/attendance-system/teacher-attendance',
+            label: 'Teacher Logs',
+            onClick: () => navigate('/attendance-system/teacher-attendance'),
+            roles: ['ADMIN', 'TEACHER'],
+          },
+        ],
       }
     ];
 
     // Filter items based on user role
-    return allItems.filter(item => !item.roles || item.roles.includes(userRole || ''));
+    return allItems
+      .filter(item => !item.roles || item.roles.includes(userRole || ''))
+      .map(item => {
+        if (item.children) {
+          return {
+            ...item,
+            children: item.children.filter(child => !child.roles || child.roles.includes(userRole || '')),
+          };
+        }
+        return item;
+      });
   }, [navigate, user?.role]);
 
   const handleMenuClick = () => {

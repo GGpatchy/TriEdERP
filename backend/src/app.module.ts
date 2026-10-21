@@ -1,6 +1,7 @@
 import { Module, NestModule, MiddlewareConsumer, RequestMethod } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { ScheduleModule } from '@nestjs/schedule';
+import { EventEmitterModule } from '@nestjs/event-emitter';
 import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
 import { CacheModule } from '@nestjs/cache-manager';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
@@ -26,8 +27,11 @@ import { EmployeeModule } from './modules/employee/employee.module';
 import { SettingsModule } from './modules/settings/settings.module';
 // import { NotificationModule } from './modules/notification/notification.module';
 import { DepartmentsModule } from './modules/departments/departments.module';
+import { AttendanceSystemModule } from './modules/attendance-system/attendance-system.module';
+import { StudentsModule } from './modules/students/students.module';
 
 @Module({
+
   imports: [
     // Configuration
     ConfigModule.forRoot({
@@ -37,6 +41,9 @@ import { DepartmentsModule } from './modules/departments/departments.module';
 
     // Scheduled tasks (cron jobs)
     ScheduleModule.forRoot(),
+
+    // Event emitting
+    EventEmitterModule.forRoot(),
 
     // In-memory caching for performance
     CacheModule.register({
@@ -77,7 +84,10 @@ import { DepartmentsModule } from './modules/departments/departments.module';
     EmployeeModule,
     SettingsModule,
     DepartmentsModule,
+    AttendanceSystemModule,
+    StudentsModule,
   ],
+
   providers: [
     // Global rate limiting guard
     {
